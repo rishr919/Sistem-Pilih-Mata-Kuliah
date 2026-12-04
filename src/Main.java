@@ -17,44 +17,28 @@ public class Main {
                 namaFileMahasiswa = args[0].trim();
             } else {
                 Scanner input = new Scanner(System.in);
-                System.out.print(
-                    "Masukkan nama file mahasiswa (.txt): "
-                );
+                System.out.print("Masukkan nama file mahasiswa (.txt): ");
                 namaFileMahasiswa = input.nextLine().trim();
                 input.close();
             }
 
             if (namaFileMahasiswa.isEmpty()) {
-                throw new IllegalArgumentException(
-                    "Nama file mahasiswa tidak boleh kosong."
-                );
+                throw new IllegalArgumentException("Nama file mahasiswa tidak boleh kosong.");
             }
 
             File fileMahasiswa = cariFileMahasiswa(namaFileMahasiswa);
 
-            try (BufferedReader mahasiswa =
-                     new BufferedReader(new FileReader(fileMahasiswa))) {
-                String semesterBerikutnya =
-                    bacaSemesterMahasiswa(mahasiswa);
-                String[] kodeLulus =
-                    bacaMkLulus(mahasiswa);
+            try (BufferedReader mahasiswa = new BufferedReader(new FileReader(fileMahasiswa))) {
+                String semesterBerikutnya = bacaSemesterMahasiswa(mahasiswa);
+                String[] kodeLulus = bacaMkLulus(mahasiswa);
 
-                tandaiMatakuliahLulus(
-                    graph,
-                    kodeLulus
-                );
+                tandaiMatakuliahLulus(graph, kodeLulus);
 
-                RecommendationEngine engine =
-                    new RecommendationEngine();
-                engine.tampilkanRekomendasi(
-                    graph,
-                    semesterBerikutnya
-                );
+                RecommendationEngine engine = new RecommendationEngine();
+                engine.tampilkanRekomendasi(graph, semesterBerikutnya);
             }
         } catch (IOException e) {
-            System.err.println(
-                "Gagal membaca berkas: " + e.getMessage()
-            );
+            System.err.println("Gagal membaca berkas: " + e.getMessage());
         } catch (NumberFormatException e) {
             System.err.println(
                 "Format angka pada berkas data tidak valid: "
@@ -67,11 +51,9 @@ public class Main {
         }
     }
 
-    private static void muatMatakuliah(Graph graph)
-        throws IOException {
-        try (BufferedReader reader = new BufferedReader(
-            new FileReader(lokasiData("matakuliah.csv"))
-        )) {
+    private static void muatMatakuliah(Graph graph)throws IOException {
+        
+        try (BufferedReader reader = new BufferedReader(new FileReader(lokasiData("matakuliah.csv")))) {
             reader.readLine();
             String baris;
 
@@ -82,9 +64,7 @@ public class Main {
 
                 String[] data = baris.split(";", -1);
                 if (data.length != 5) {
-                    throw new IllegalArgumentException(
-                        "Baris matakuliah.csv harus memiliki 5 kolom."
-                    );
+                    throw new IllegalArgumentException("Baris matakuliah.csv harus memiliki 5 kolom.");
                 }
 
                 String kode = data[0].trim();
@@ -93,22 +73,14 @@ public class Main {
                 int semester = Integer.parseInt(data[3].trim());
                 String penawaran = data[4].trim();
 
-                graph.tambahMK(new MataKuliah(
-                    kode,
-                    nama,
-                    sks,
-                    semester,
-                    penawaran
-                ));
+                graph.tambahMK(new MataKuliah(kode, nama, sks, semester, penawaran));
             }
         }
     }
 
-    private static void muatPrasyarat(Graph graph)
-        throws IOException {
-        try (BufferedReader reader = new BufferedReader(
-            new FileReader(lokasiData("prasyarat.csv"))
-        )) {
+    private static void muatPrasyarat (Graph graph) throws IOException {
+        
+        try (BufferedReader reader = new BufferedReader(new FileReader(lokasiData("prasyarat.csv")))) {
             reader.readLine();
             String baris;
 
@@ -119,22 +91,14 @@ public class Main {
 
                 String[] data = baris.split(";", -1);
                 if (data.length != 2) {
-                    throw new IllegalArgumentException(
-                        "Baris prasyarat.csv harus memiliki 2 kolom."
-                    );
+                    throw new IllegalArgumentException("Baris prasyarat.csv harus memiliki 2 kolom.");
                 }
 
                 String kodePrasyarat = data[0].trim();
                 String kodeTujuan = data[1].trim();
 
-                if (!graph.tambahPrasyarat(
-                    kodePrasyarat,
-                    kodeTujuan
-                )) {
-                    throw new IllegalArgumentException(
-                        "Relasi prasyarat tidak valid: "
-                        + kodePrasyarat + " -> " + kodeTujuan
-                    );
+                if (!graph.tambahPrasyarat(kodePrasyarat, kodeTujuan)) {
+                    throw new IllegalArgumentException("Relasi prasyarat tidak valid: " + kodePrasyarat + " -> " + kodeTujuan);
                 }
             }
         }
@@ -151,9 +115,7 @@ public class Main {
             return dalamFolderData;
         }
 
-        throw new IllegalArgumentException(
-            "Berkas mahasiswa tidak ditemukan: " + namaFile
-        );
+        throw new IllegalArgumentException("Berkas mahasiswa tidak ditemukan: " + namaFile);
     }
 
     private static File lokasiData(String namaFile) {
@@ -162,17 +124,11 @@ public class Main {
             return langsung;
         }
 
-        File cwdParent = new File(
-            "..",
-            "data"
-        );
+        File cwdParent = new File("..", "data");
         return new File(cwdParent, namaFile);
     }
 
-    private static void tandaiMatakuliahLulus(
-        Graph graph,
-        String[] kodeLulus
-    ) {
+    private static void tandaiMatakuliahLulus(Graph graph, String[] kodeLulus) {
         for (String kode : kodeLulus) {
             String kodeBersih = kode.trim();
             if (kodeBersih.isEmpty()) {
@@ -181,55 +137,35 @@ public class Main {
 
             MataKuliah mk = graph.cariMK(kodeBersih);
             if (mk == null) {
-                throw new IllegalArgumentException(
-                    "Kode mata kuliah lulus tidak ditemukan: "
-                    + kodeBersih
-                );
+                throw new IllegalArgumentException("Kode mata kuliah lulus tidak ditemukan: " + kodeBersih);
             }
             mk.setLulus(true);
         }
     }
 
-    public static String bacaSemesterMahasiswa(
-        BufferedReader input
-    ) throws IOException {
+    public static String bacaSemesterMahasiswa(BufferedReader input) throws IOException {
         String baris = input.readLine();
         if (baris == null) {
-            throw new IllegalArgumentException(
-                "Berkas mahasiswa tidak memiliki baris semester."
-            );
+            throw new IllegalArgumentException("Berkas mahasiswa tidak memiliki baris semester.");
         }
 
         String[] data = baris.split("=", 2);
-        if (data.length != 2
-            || !data[0].trim().equalsIgnoreCase(
-                "semester_berikutnya"
-            )) {
-            throw new IllegalArgumentException(
-                "Format baris semester harus "
-                + "semester_berikutnya=ganjil/genap."
-            );
+        if (data.length != 2 || !data[0].trim().equalsIgnoreCase("semester_berikutnya")) {
+            throw new IllegalArgumentException("Format baris semester harus " + "semester_berikutnya=ganjil/genap.");
         }
 
         return data[1].trim();
     }
 
-    public static String[] bacaMkLulus(
-        BufferedReader input
-    ) throws IOException {
+    public static String[] bacaMkLulus(BufferedReader input) throws IOException {
         String baris = input.readLine();
         if (baris == null) {
-            throw new IllegalArgumentException(
-                "Berkas mahasiswa tidak memiliki daftar kelulusan."
-            );
+            throw new IllegalArgumentException("Berkas mahasiswa tidak memiliki daftar kelulusan.");
         }
 
         String[] data = baris.split("=", 2);
-        if (data.length != 2
-            || !data[0].trim().equalsIgnoreCase("lulus")) {
-            throw new IllegalArgumentException(
-                "Format baris kelulusan harus lulus=kode1,kode2."
-            );
+        if (data.length != 2 || !data[0].trim().equalsIgnoreCase("lulus")) {
+            throw new IllegalArgumentException("Format baris kelulusan harus lulus=kode1,kode2.");
         }
 
         return data[1].split(",", -1);

@@ -1,4 +1,3 @@
-
 public class Graph {
 
     // Menyimpan seluruh vertex mata kuliah
@@ -54,10 +53,7 @@ public class Graph {
 
 
     // Menambahkan relasi prasyarat
-    public boolean tambahPrasyarat(
-        String kodePrasyarat,
-        String kodeTujuan
-    ) {
+    public boolean tambahPrasyarat(String kodePrasyarat, String kodeTujuan) {
 
         // Mencari kedua mata kuliah
         MataKuliah prasyarat = cariMK(kodePrasyarat);
@@ -74,8 +70,7 @@ public class Graph {
         }
 
         // Memeriksa apakah relasi sudah ada
-        Node<MataKuliah> current =
-            tujuan.getDaftarPrasyarat().getHead();
+        Node<MataKuliah> current = tujuan.getDaftarPrasyarat().getHead();
 
         while (current != null) {
 
@@ -105,13 +100,9 @@ public class Graph {
         Node<MataKuliah> current = daftarMK.getHead();
 
         while (current != null) {
-
             MataKuliah mk = current.getData();
-
             System.out.print(mk.getKode() + " -> ");
-
             mk.getDaftarPrasyarat().display();
-
             current = current.getNext();
         }
     }
